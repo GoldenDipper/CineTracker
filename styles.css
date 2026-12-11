@@ -120,11 +120,8 @@ h2 { font-size: 13px; font-weight: 600; color: var(--ink-2); margin: 18px 0 6px;
 .poster img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: 1; }
 .poster.lg { width: 120px; font-size: 13px; }
 
-/* Data-source banner + rating */
-.banner { display: flex; gap: 10px; align-items: center; justify-content: space-between; background: var(--card); border: 1px dashed var(--muted); border-radius: var(--radius); padding: 8px 10px; font-size: 12px; color: var(--ink-2); margin-bottom: 14px; }
-.banner .pill { flex: none; }
+/* Rating */
 .rating { color: var(--accent); font-weight: 600; }
-.link { background: none; border: 0; color: var(--accent); font-size: 12px; cursor: pointer; padding: 8px 0; text-decoration: underline; }
 .err-sub { font-size: 13px; color: var(--ink-2); margin-top: 6px; max-width: 260px; }
 .poster.sm { width: 54px; font-size: 8px; padding: 4px; }
 .poster.md { width: 92px; font-size: 11px; }

@@ -9,9 +9,9 @@ Plain HTML, CSS and JS. No build step, no backend.
    or run `npx serve .` / `python -m http.server` and open the address it prints.
 
 Browsers can't read `.env` when you double-click `index.html` (file://). In that case paste the key into
-`config.js` instead, or press **Add key** inside the app.
+`config.js` instead.
 
-Key lookup order: `config.js` → key saved with **Add key** → `.env` → sample data.
+Key lookup order: `config.js` → Vercel proxy (`/api/tmdb`) → `.env` → sample data.
 `.env` is listed in `.gitignore` so the key isn't pushed to GitHub.
 
 Without a key the app runs on built-in sample movies, so it still works offline.

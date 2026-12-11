@@ -1,5 +1,5 @@
 /* CineTrack prototype — plain JS, no backend.
-   Movies come from the TMDB API when a key is set (config.js or the in-app "Add key" button);
+   Movies come from the TMDB API (via the /api/tmdb proxy on Vercel, or a key in config.js / .env locally);
    otherwise the built-in sample movies are used. Login, watchlist and activity live in localStorage. */
 {
   // ---------- Storage ----------
@@ -12,7 +12,7 @@
   const API = 'https://api.themoviedb.org/3';
   const IMG = 'https://image.tmdb.org/t/p/';
   const CFG = window.CINETRACK_CONFIG || {};
-  let apiKey = (CFG.TMDB_KEY || store.get('key', '') || '').trim();
+  let apiKey = (CFG.TMDB_KEY || '').trim();
   let proxy = false;   // true on Vercel: /api/tmdb adds the key on the server
   const live = () => !!apiKey || proxy;
 
@@ -173,8 +173,8 @@
   const spinner = `<div class="state"><div class="spinner" aria-label="Loading"></div></div>`;
   const errorBox = (err, extra = '') => {
     const code = err && err.code ? err.code : '404';
-    const why = code === 401 ? 'The TMDB key was rejected. Check it and try again.'
-      : code === 'Network' ? 'Could not reach TMDB. Check your internet connection.'
+    const why = code === 401 ? 'The movie service rejected the request. Try again later.'
+      : code === 'Network' ? 'Could not load movies. Check your internet connection.'
       : code === 404 ? 'That movie could not be found.' : 'Something went wrong.';
     return `<div class="state"><div><div style="font-size:20px">Error: ${esc(code)}</div>
       <p class="err-sub">${why}</p>${extra}</div></div>`;
@@ -203,10 +203,6 @@
       <div class="txt"><b>${esc(m.title)}</b><small>${[m.year, m.genres.slice(0, 3).join(', ')].filter(Boolean).map(esc).join(' · ')}</small>
       ${m.rating ? `<span class="when">★ ${esc(m.rating)}</span>` : ''}</div></a>`;
 
-  const sourceBanner = () => live()
-    ? ''
-    : `<div class="banner"><span>Showing sample movies. Add a free TMDB key for real posters and search.</span>
-        <button class="pill" data-act="key">Add key</button></div>`;
 
   // ---------- Screens (may return a string or a Promise of one) ----------
   const screens = {
@@ -216,11 +212,10 @@
       try {
         const list = await data.popular();
         grid = `<div class="grid">${list.map(m => `<a href="#movie-${esc(m.id)}">${poster(m)}<div class="cap">${esc(m.title)}</div></a>`).join('')}</div>`;
-      } catch (e) { grid = errorBox(e, `<button class="btn" style="margin-top:12px" data-act="key">Change key</button>`); }
+      } catch (e) { grid = errorBox(e); }
       return `<section class="home">
         <h1>${name ? 'Hi, ' + name : live() ? 'Trending this week' : 'Discover movies'}</h1>
         ${name ? `<p class="welcome">${live() ? 'Trending this week.' : 'Pick something to watch tonight.'}</p>` : ''}
-        ${sourceBanner()}
         ${grid}
         ${state.user ? '' : `<div class="auth">
           <button class="btn primary" data-act="login">Login</button>
@@ -285,8 +280,7 @@
             <svg viewBox="0 0 24 24">${icon}</svg>${label}</button>`).join('')}
         </div>
         <div id="ptab">${profileTab()}</div>
-        <button class="btn logout" data-act="logout">Log out</button>
-        <button class="link" data-act="key">${live() ? 'Change TMDB key' : 'Add TMDB key'}</button>`;
+        <button class="btn logout" data-act="logout">Log out</button>`;
     },
 
     search() {
@@ -300,7 +294,7 @@
 
   const emptySearch = () => `<p class="hint">${live()
     ? 'Search any movie by title.'
-    : 'Sample mode: try a title or genre like <code>horror</code>. Add a TMDB key to search every movie.'}</p>`;
+    : 'Try a title or genre like <code>horror</code>.'}</p>`;
 
   function needLogin(why) {
     return `<div class="state"><div>
@@ -398,23 +392,6 @@
       </form>`);
   }
 
-  function keyModal() {
-    openModal(`<h3>TMDB API key</h3>
-      <form id="keyform">
-        <p class="hint" style="margin:0">Get a free key at themoviedb.org → Settings → API. The v3 key or the Read Access Token both work. It is saved in this browser only.</p>
-        <label for="key-in">Key</label>
-        <input id="key-in" autocomplete="off" value="${esc(apiKey)}" placeholder="Paste your key">
-        <div class="row">
-          ${apiKey ? '<button type="button" class="btn" data-act="clear-key">Use sample data</button>' : '<button type="button" class="btn" data-act="close">Cancel</button>'}
-          <button class="btn primary">Save</button>
-        </div>
-      </form>`);
-  }
-
-  function setKey(k) {
-    apiKey = k; store.set('key', k); genreMap = null; cache.clear();
-    closeModal(); render();
-  }
 
   // ---------- Actions ----------
   const actions = {
@@ -423,8 +400,6 @@
     logout() { state.user = null; save(); toast('Logged out'); go('#home'); },
     back() { history.length > 1 ? history.back() : go('#home'); },
     home() { go('#home'); },
-    key: keyModal,
-    'clear-key'() { setKey(''); toast('Using sample data'); },
     async add(el) { const m = await data.movie(el.dataset.id); if (m) confirmAdd(m); },
     remove(el) {
       state.watchlist = state.watchlist.filter(w => w.id !== el.dataset.id);
@@ -454,10 +429,6 @@
       const name = $('#su-name').value.trim() || 'Guest';
       state.user = { name, bio: $('#su-bio').value.trim() || 'New to CineTrack' };
       save(); closeModal(); toast('Welcome, ' + name + '!'); go('#feed');
-    }
-    if (e.target.id === 'keyform') {
-      const k = $('#key-in').value.trim();
-      setKey(k); toast(k ? 'Key saved, loading real movies' : 'Using sample data');
     }
   });
 
