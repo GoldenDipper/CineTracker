@@ -4,7 +4,7 @@ Plain HTML, CSS and JS. No build step, no backend.
 
 ## Run it
 1. Get a free API key: create an account at https://www.themoviedb.org, then go to Settings → API.
-2. Put it in `.env` as `TMDB_API_KEY=...` (already done in this copy).
+2. Copy `.env.example` to `.env` and paste your key after `TMDB_API_KEY=`.
 3. Serve the folder, for example with the VS Code **Live Server** extension (right-click `index.html` → Open with Live Server),
    or run `npx serve .` / `python -m http.server` and open the address it prints.
 

@@ -1,5 +1,25 @@
+# Secrets: keep your TMDB key out of GitHub
 .env
-node_modules/
+.env.*
+!.env.example
+
+# Vercel CLI
 .vercel
+
+# Dependencies (if you ever add npm packages)
+node_modules/
+
+# Logs
 *.log
-.github/modernize/.runtime/
+npm-debug.log*
+
+# OS files
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Editors
+.vscode/*
+!.vscode/extensions.json
+.idea/
+*.swp
